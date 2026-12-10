@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Polling App</title>
+    </head>
+    <body>
+        <h1>Polling App</h1>
+        <p>Welcome to the Polling App!</p>
+
+        {% if question %}
+            <p>Question: {{ question }}</p>
+            <p>Votes: {{ votes }}</p>
+        {% else %}
+            <p>Question not found.</p>
+        {% endif %}
+    </body>
+</html>

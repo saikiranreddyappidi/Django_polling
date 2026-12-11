@@ -1,0 +1,35 @@
+python3 -m venv .venv
+macos:  source .venv/bin/activate
+windows: .venv\Scripts\activate
+python3 -m pip install django
+django-admin startproject polling
+python3 manage.py runserver
+
+
+vcs - git
+github
+git vs github
+fork
+git commands(git init, git add, git commit, git status, git push, git clone)
+
+Authentication System
+
+1. creation of sign up forms/registration forms
+2. Creation of user models (username, password, Name, email)
+3. We need to create a view for validation and saving the forms
+    sanitization
+    a. username is valid and unique
+    b. password validation
+    c. validate the name and captalize
+    d. validate email using regex
+    e. save the form
+4. We have to redirect the user to login page
+5. we need to create a login form
+6. user will try to enter his/her username and password
+7. we need to create a login, validate the user, and create access keys
+8. creation question creation forms
+9. protect the site using login (decorators)
+10. we will implement authorization
+
+
+select name from users where username= {} and password = 'pass';drop database;'

@@ -33,6 +33,7 @@ def results(request, question_id):
     votes = question.choice_set.aggregate(total_votes=models.Sum('votes'))['total_votes'] or 0
     return render(request, 'results.html', {'question': question.question_text, 'votes': votes})
 
+
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     try:

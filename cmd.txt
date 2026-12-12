@@ -33,3 +33,9 @@ Authentication System
 
 
 select name from users where username= {} and password = 'pass';drop database;'
+
+
+
+voting.com/voters/question_creation
+
+voting.com/voters/login?next=question_creation

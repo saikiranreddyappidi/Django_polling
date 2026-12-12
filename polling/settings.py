@@ -27,6 +27,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
+LOGIN_URL = "voters:login"
+LOGIN_REDIRECT_URL = "voters:question_list"
+LOGOUT_REDIRECT_URL = "voters:login"
+
 
 # Application definition
 

@@ -1,11 +1,33 @@
-from django.shortcuts import render, get_object_or_404
-from django.http import HttpResponse
+# polls/views.py
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
+from django.shortcuts import render, redirect, get_object_or_404
+from .forms import SignUpForm, QuestionForm, ChoiceForm
 from .models import Question, Choice
-from django.template import loader
-from django.db import models
 
 
-# Create your views here.
+
+def signup_view(request):
+    form = SignUpForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        return redirect("voters:question_list")
+    return render(request, "signup.html", {"form": form})
+
+def login_view(request):
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        login(request, form.get_user())
+        return redirect(request.GET.get("next") or "voters:question_list")
+    return render(request, "login.html", {"form": form})
+
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+    return redirect("voters:login")
 
 
 # it should return latest 5 questions in the database, but for now it returns a simple string
@@ -48,3 +70,33 @@ def vote(request, question_id):
         selected_choice.votes += 1
         selected_choice.save()
         return render(request, 'results.html', {'question': question.question_text, 'votes': selected_choice.votes})
+
+
+
+@login_required
+def question_list(request):
+    questions = Question.objects.select_related("created_by").order_by("-pub_date")
+    return render(request, "question_list.html", {"questions": questions})
+
+@login_required
+def question_create(request):
+    form = QuestionForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        question = form.save(commit=False)
+        question.created_by = request.user
+        question.save()
+        messages.success(request, "Question created. Now add choices.")
+        return redirect("voters:choice_create", question_id=question.id)
+    return render(request, "question_form.html", {"form": form})
+
+@login_required
+def choice_create(request, question_id):
+    question = get_object_or_404(Question, pk=question_id, created_by=request.user)
+    form = ChoiceForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        choice = form.save(commit=False)
+        choice.question = question
+        choice.save()
+        messages.success(request, "Choice added.")
+        return redirect("voters:choice_create", question_id=question.id)
+    return render(request, "choice_form.html", {"form": form, "question": question})

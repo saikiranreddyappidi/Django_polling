@@ -1,0 +1,12 @@
+<!-- polls/templates/polls/choice_form.html -->
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ question.question_text }}</h2>
+<ul>{% for c in question.choices.all %}<li>{{ c.choice_text }}</li>{% endfor %}</ul>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Add choice</button>
+</form>
+<a href="{% url 'voters:question_list' %}">Done</a>
+{% endblock %}

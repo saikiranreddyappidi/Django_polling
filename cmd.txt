@@ -39,3 +39,10 @@ select name from users where username= {} and password = 'pass';drop database;'
 voting.com/voters/question_creation
 
 voting.com/voters/login?next=question_creation
+
+Users and Permissions
+
+1. Voters:group, Creators:group
+2. Every user in the system will get Voters Permissions: we will add this property in signup
+3. Admin has the previlage to promote a user to creator
+4. create Voters Model: which user voted for which question

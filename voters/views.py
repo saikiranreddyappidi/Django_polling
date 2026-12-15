@@ -1,12 +1,13 @@
 # polls/views.py
 from django.contrib import messages
 from django.contrib.auth import login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import SignUpForm, QuestionForm, ChoiceForm
 from .models import Question, Choice
 from django.utils import timezone
+from django.contrib.auth.models import Group
 
 
 
@@ -14,6 +15,8 @@ def signup_view(request):
     form = SignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
+        voters, _ = Group.objects.get_or_create(name="Voters")
+        user.groups.add(voters)
         login(request, user)
         return redirect("voters:question_list")
     return render(request, "signup.html", {"form": form})
@@ -31,7 +34,8 @@ def logout_view(request):
         logout(request)
     return redirect("voters:login")
 
-
+@login_required
+@permission_required('voters.view_question', raise_exception=True)
 # it should return latest 5 questions in the database, but for now it returns a simple string
 def index(request):
     latest_question_list = Question.objects.order_by('-pub_date')[:5]
@@ -46,18 +50,20 @@ def index(request):
 
 
 
-# retrive the question text from id;
+@login_required
 def detail(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     return render(request, 'detail.html', {'question': question.question_text})
 
-
+@login_required
+@permission_required('voters.view_question', raise_exception=True)
 def results(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     votes = question.choice_set.aggregate(total_votes=models.Sum('votes'))['total_votes'] or 0
     return render(request, 'results.html', {'question': question.question_text, 'votes': votes})
 
-
+@login_required
+@permission_required('voters.add_vote', raise_exception=True)
 def vote(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
     try:
@@ -81,6 +87,7 @@ def question_list(request):
     return render(request, "question_list.html", {"questions": questions})
 
 @login_required
+@permission_required('voters.add_question', raise_exception=True)
 def question_create(request):
     form = QuestionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -93,6 +100,7 @@ def question_create(request):
     return render(request, "question_form.html", {"form": form})
 
 @login_required
+@permission_required('voters.add_choice', raise_exception=True)
 def choice_create(request, question_id):
     question = get_object_or_404(Question, pk=question_id, created_by=request.user)
     form = ChoiceForm(request.POST or None)

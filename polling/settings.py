@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-n^=zn++*6vt-rh8fm#5@_#l#*m&zt!h=hmzvoux@ijkl!txg2z
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['10.107.6.207', 'localhost', '127.0.0.1']
 
 LOGIN_URL = "voters:login"
 LOGIN_REDIRECT_URL = "voters:question_list"

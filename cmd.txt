@@ -46,3 +46,7 @@ Users and Permissions
 2. Every user in the system will get Voters Permissions: we will add this property in signup
 3. Admin has the previlage to promote a user to creator
 4. create Voters Model: which user voted for which question
+
+1. We will create an external css file and we will integrate it with our html pages
+2. Customization of Admin module
+3. Security: csrf and xss

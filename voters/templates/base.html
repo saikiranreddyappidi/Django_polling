@@ -1,6 +1,10 @@
+{% load static %}
 <!doctype html>
 <html>
-<head><title>Polls</title></head>
+<head>
+  <title>Polls</title>
+  <link rel="stylesheet" href="{% static 'voters/index.css' %}">
+</head>
 <body>
   <nav>
     {% if user.is_authenticated %}

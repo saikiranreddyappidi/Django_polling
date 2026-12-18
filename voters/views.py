@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.forms import AuthenticationForm
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import SignUpForm, QuestionForm, ChoiceForm
 from .models import Question, Choice
@@ -111,3 +112,9 @@ def choice_create(request, question_id):
         messages.success(request, "Choice added.")
         return redirect("voters:choice_create", question_id=question.id)
     return render(request, "choice_form.html", {"form": form, "question": question})
+
+
+def json_response(request):
+    questions = Question.objects.all().values('id', 'question_text', 'pub_date')
+    return JsonResponse(list(questions), safe=False)
+

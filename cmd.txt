@@ -50,3 +50,8 @@ Users and Permissions
 1. We will create an external css file and we will integrate it with our html pages
 2. Customization of Admin module
 3. Security: csrf and xss
+
+
+/api/questions/3/ 
+
+/api/questions/<question_id:int>

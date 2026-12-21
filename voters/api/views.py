@@ -3,7 +3,8 @@ from rest_framework.response import Response
 from rest_framework import status, viewsets
 
 from ..models import Question
-from ..serializers import QuestionSerializer, ChoiceSerializer
+from .serializers import QuestionSerializer, ChoiceSerializer
+from .permissions import *
 
 
 @api_view(['GET', 'POST'])
@@ -22,6 +23,7 @@ def question_list_api(request):
 class QuestionViewSet(viewsets.ModelViewSet):
     queryset = Question.objects.all()
     serializer_class = QuestionSerializer
+    # permission_classes = [IsCreatorOrReadOnly, IsOwnerOrReadOnly]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)

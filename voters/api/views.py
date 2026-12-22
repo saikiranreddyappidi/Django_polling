@@ -23,7 +23,7 @@ def question_list_api(request):
 class QuestionViewSet(viewsets.ModelViewSet):
     queryset = Question.objects.all()
     serializer_class = QuestionSerializer
-    # permission_classes = [IsCreatorOrReadOnly, IsOwnerOrReadOnly]
+    permission_classes = [IsCreatorOrReadOnly, IsOwnerOrReadOnly]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)

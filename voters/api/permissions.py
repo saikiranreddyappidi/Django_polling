@@ -11,5 +11,5 @@ class IsCreatorOrReadOnly(permissions.BasePermission):
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
             return request.user.is_authenticated
-        return request.user.has_permission("voters.add_question")
+        return request.user.has_perm("voters.add_question")
         

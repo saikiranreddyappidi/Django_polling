@@ -1,10 +1,11 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status, viewsets
+from rest_framework import status, viewsets, generics
 
 from ..models import Question
 from .serializers import QuestionSerializer, ChoiceSerializer
 from .permissions import *
+from rest_framework.views import APIView
 
 
 @api_view(['GET', 'POST'])
@@ -27,3 +28,46 @@ class QuestionViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
+    def perform_update(self, serializer):
+        return super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        return super().perform_destroy(instance)
+
+
+class QuestionAPIView(APIView):
+    def get(self, request):
+        return Response({
+            "message":"ok"
+        })
+
+    def post(self, request):
+        return Response({
+            "message":"ok"
+        })
+
+    def put(self, request):
+        return Response({
+            "message":"ok"
+        })
+    def patch(self, request):
+        return Response({
+            "message":"ok"
+        })
+    def delete(self, request):
+        return Response({
+            "message":"ok"
+        })
+    
+
+
+class QuestionListView(generics.ListAPIView):
+    queryset = Question.objects.all()
+    serializer_class = QuestionSerializer

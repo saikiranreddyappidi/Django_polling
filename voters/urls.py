@@ -14,4 +14,5 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("questions/new/", views.question_create, name="question_create"),
     path("questions/<int:question_id>/choices/new/", views.choice_create, name="choice_create"),
+    path("questions/<int:question_id>/results/", views.live_results, name='live_results')
 ]

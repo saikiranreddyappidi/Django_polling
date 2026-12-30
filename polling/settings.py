@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-n^=zn++*6vt-rh8fm#5@_#l#*m&zt!h=hmzvoux@ijkl!txg2z'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['10.107.6.207', 'localhost', '127.0.0.1']
 
@@ -36,6 +36,7 @@ LOGOUT_REDIRECT_URL = "voters:login"
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     'voters',
     'rest_framework',
     'rest_framework.authtoken',
+    'channels',
 ]
 
 MIDDLEWARE = [
@@ -92,8 +94,13 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'polling.wsgi.application'
+# WSGI_APPLICATION = 'polling.wsgi.application'
 
+ASGI_APPLICATION = 'polling.asgi.application'
+
+CHANNEL_LAYERS = {
+    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+}
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases

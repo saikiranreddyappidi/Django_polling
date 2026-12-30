@@ -6,9 +6,10 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import SignUpForm, QuestionForm, ChoiceForm
-from .models import Question, Choice
+from .models import Question, Choice, Vote
 from django.utils import timezone
 from django.contrib.auth.models import Group
+from django.db.models import Count
 
 
 
@@ -16,8 +17,8 @@ def signup_view(request):
     form = SignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        voters, _ = Group.objects.get_or_create(name="Voters")
-        user.groups.add(voters)
+        # voters, _ = Group.objects.get_or_create(name="Voters")
+        # user.groups.add(voters)
         login(request, user)
         return redirect("voters:question_list")
     return render(request, "signup.html", {"form": form})
@@ -60,7 +61,7 @@ def detail(request, question_id):
 @permission_required('voters.view_question', raise_exception=True)
 def results(request, question_id):
     question = get_object_or_404(Question, pk=question_id)
-    votes = question.choice_set.aggregate(total_votes=models.Sum('votes'))['total_votes'] or 0
+    votes = Vote.objects.filter(question=question).count()
     return render(request, 'results.html', {'question': question.question_text, 'votes': votes})
 
 @login_required
@@ -76,9 +77,15 @@ def vote(request, question_id):
             'error_message': "You didn't select a choice.",
         })
     else:
-        selected_choice.votes += 1
-        selected_choice.save()
-        return render(request, 'results.html', {'question': question.question_text, 'votes': selected_choice.votes})
+        Vote.objects.create(
+            question=question,
+            choice=selected_choice,
+            user=request.user,
+        )
+        return render(request, 'results.html', {
+            'question': question.question_text,
+            'votes': selected_choice.vote_set.count(),
+        })
 
 
 
@@ -118,3 +125,16 @@ def json_response(request):
     questions = Question.objects.all().values('id', 'question_text', 'pub_date')
     return JsonResponse(list(questions), safe=False)
 
+
+# voters/views.py (add)
+@login_required
+def live_results(request, question_id):
+    question = get_object_or_404(Question, pk=question_id)
+    initial_results = list(
+        question.choice_set.annotate(votes_count=Count("vote"))
+        .values("id", "choice_text", "votes_count")
+    )
+    return render(request, "live_results.html", {
+        "question": question,
+        "initial_results": initial_results,
+    })

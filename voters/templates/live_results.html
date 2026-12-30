@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ question.question_text }}</h2>
+<ul id="results"></ul>
+{{ initial_results|json_script:"initial-results" }}
+
+<script>
+  const scheme = location.protocol === "https:" ? "wss" : "ws";
+  const socket = new WebSocket(
+    `${scheme}://${location.host}/ws/questions/{{ question.id }}/results/`
+  );
+
+  const renderResults = (rows) => {
+    const list = document.getElementById("results");
+    list.replaceChildren(...rows.map((r) => {
+      const li = document.createElement("li");
+      li.textContent = `${r.choice_text}: ${r.votes_count}`;
+      return li;
+    }));
+  };
+
+  renderResults(JSON.parse(document.getElementById("initial-results").textContent));
+
+  socket.onmessage = (event) => {
+    renderResults(JSON.parse(event.data));
+  };
+
+  socket.onclose = () => console.log("WebSocket closed");
+</script>
+{% endblock %}
